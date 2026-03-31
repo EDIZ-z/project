@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
+from .models import Profile
+
+
+class EdizzUserCreationForm(UserCreationForm):
+    """Sign up with role, city, and optional teacher verification video."""
+
+    role = forms.ChoiceField(
+        choices=Profile.Role.choices,
+        widget=forms.HiddenInput(),
+        initial=Profile.Role.STUDENT,
+    )
+    city = forms.ChoiceField(
+        choices=Profile.City.choices,
+        widget=forms.Select(
+            attrs={
+                "class": (
+                    "mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 "
+                    "text-white focus:border-emerald-500 focus:outline-none focus:ring-2 "
+                    "focus:ring-emerald-500/40"
+                ),
+            }
+        ),
+    )
+    verification_video = forms.FileField(
+        required=False,
+        help_text="Short intro video for admin review (teachers only).",
+        widget=forms.ClearableFileInput(
+            attrs={
+                "class": (
+                    "mt-1 block w-full text-sm text-slate-300 file:mr-4 file:rounded-lg "
+                    "file:border-0 file:bg-emerald-600 file:px-4 file:py-2 file:font-semibold "
+                    "file:text-slate-950 hover:file:bg-emerald-500"
+                ),
+                "accept": "video/*",
+            }
+        ),
+    )
+
+    class Meta:
+        model = User
+        fields = ("username", "password1", "password2")
+        widgets = {
+            "username": forms.TextInput(
+                attrs={
+                    "class": (
+                        "mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 "
+                        "text-white placeholder:text-slate-500 focus:border-emerald-500 "
+                        "focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    ),
+                    "autocomplete": "username",
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        for name in ("password1", "password2"):
+            self.fields[name].widget.attrs.update(
+                {
+                    "class": (
+                        "mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 "
+                        "text-white focus:border-emerald-500 focus:outline-none focus:ring-2 "
+                        "focus:ring-emerald-500/40"
+                    ),
+                    "autocomplete": "new-password" if name == "password1" else "new-password",
+                }
+            )
+
+    def clean(self):
+        cleaned = super().clean()
+        role = cleaned.get("role")
+        video = cleaned.get("verification_video")
+        if role == Profile.Role.TEACHER and not video:
+            raise forms.ValidationError(
+                {"verification_video": "Please upload a verification video to register as a teacher."}
+            )
+        return cleaned
+
+    def save(self, commit=True):
+        user = super().save(commit=commit)
+        if not commit:
+            return user
+
+        profile = user.profile
+        profile.role = self.cleaned_data["role"]
+        profile.city = self.cleaned_data["city"]
+        profile.is_verified = False
+        if profile.role == Profile.Role.TEACHER:
+            profile.verification_video = self.cleaned_data["verification_video"]
+        else:
+            profile.verification_video = None
+        profile.save(
+            update_fields=["role", "city", "is_verified", "verification_video"]
+        )
+        return user
+
+
+class TeacherProfileSetupForm(forms.ModelForm):
+    """Initial teacher profile copy after signup."""
+
+    class Meta:
+        model = Profile
+        fields = ("bio",)
+        widgets = {
+            "bio": forms.Textarea(
+                attrs={
+                    "rows": 5,
+                    "class": (
+                        "mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 "
+                        "text-white placeholder:text-slate-500 focus:border-emerald-500 "
+                        "focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    ),
+                    "placeholder": "Tell students about your experience and teaching style…",
+                }
+            ),
+        }

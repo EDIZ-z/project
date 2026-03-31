@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ query|default:"Search" }} — EDIZz{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Search results</h1>
+    {% if query %}
+      <p class="text-slate-400">Skill: <span class="text-emerald-400">{{ query }}</span> · {{ city_label }}</p>
+    {% endif %}
+  </div>
+  <form action="{% url 'edizz:skill_search' %}" method="get" class="flex flex-wrap gap-2">
+    <input type="hidden" name="city" value="{{ city }}">
+    <input
+      name="q"
+      value="{{ query }}"
+      placeholder="Refine skill…"
+      class="min-w-[220px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+    >
+    <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Update</button>
+  </form>
+</div>
+
+{% if query %}
+<section class="mb-10 rounded-2xl border-2 border-emerald-500/40 bg-emerald-950/30 p-6 shadow-lg shadow-emerald-900/30">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-semibold text-emerald-300">AI Tutor</h2>
+    {% if ai.source %}
+      <span class="rounded-full bg-slate-900 px-3 py-1 text-xs text-slate-400">Source: {{ ai.source }}</span>
+    {% endif %}
+  </div>
+  <h3 class="mt-2 text-2xl font-bold text-white">{{ ai.roadmap_title }}</h3>
+  <div class="mt-4 grid gap-6 md:grid-cols-2">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Roadmap</p>
+      <ol class="mt-2 list-decimal space-y-2 pl-5 text-slate-200">
+        {% for step in ai.roadmap %}
+          <li>{{ step }}</li>
+        {% empty %}
+          <li class="text-slate-500">No roadmap steps returned.</li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tips &amp; tricks (beginners)</p>
+      <ul class="mt-2 list-disc space-y-2 pl-5 text-slate-200">
+        {% for tip in ai.tips %}
+          <li>{{ tip }}</li>
+        {% empty %}
+          <li class="text-slate-500">No tips returned.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% else %}
+<p class="text-slate-400">Enter a skill on the home page to see an AI roadmap and matching teachers.</p>
+{% endif %}
+
+<h2 class="mb-4 text-xl font-semibold text-white">Teachers in {{ city_label }}</h2>
+{% if not query %}
+  <p class="text-slate-500">No query yet.</p>
+{% elif not teachers_skills %}
+  <p class="text-slate-400">No teachers found for this skill in your city yet.</p>
+{% else %}
+  <div class="grid gap-6 md:grid-cols-2">
+    {% for row in teachers_skills %}
+      {% with sk=row.skill unlocked=row.unlocked connection_id=row.connection_id %}
+      <article class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60">
+        <div class="relative h-40 bg-slate-800">
+          {% if sk.image %}
+            <img
+              src="{{ sk.image.url }}"
+              alt=""
+              class="h-full w-full object-cover {% if not unlocked %}blur-md scale-105{% endif %}"
+            >
+          {% else %}
+            <div class="flex h-full items-center justify-center text-slate-600">No image</div>
+          {% endif %}
+          {% if not sk.teacher.profile.is_verified %}
+            <span class="absolute right-3 top-3 rounded-full bg-amber-500/90 px-2 py-0.5 text-xs font-semibold text-slate-950">Unverified</span>
+          {% else %}
+            <span class="absolute right-3 top-3 rounded-full bg-emerald-500/90 px-2 py-0.5 text-xs font-semibold text-slate-950">Verified</span>
+          {% endif %}
+        </div>
+        <div class="p-5">
+          <h3 class="text-lg font-semibold text-white">{{ sk.name }}</h3>
+          {% if unlocked %}
+            <p class="mt-1 text-sm text-slate-300">{{ sk.teacher.get_full_name|default:sk.teacher.username }}</p>
+            <p class="mt-2 text-sm text-slate-400">{{ sk.teacher.profile.bio|default:"" }}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <a href="mailto:{{ sk.teacher.email }}" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Contact</a>
+              {% if connection_id %}
+                <a href="{% url 'edizz:chat' connection_id=connection_id %}" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500">Chat</a>
+              {% endif %}
+            </div>
+          {% else %}
+            <p class="mt-1 text-sm text-slate-500 blur-sm select-none">{{ sk.teacher.username|slice:":3" }}••••</p>
+            <p class="mt-2 text-sm text-slate-500 blur-sm select-none">{{ sk.teacher.profile.bio|default:"Bio hidden until connected."|truncatechars:80 }}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" disabled class="cursor-not-allowed rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-600">Contact</button>
+              <button type="button" disabled class="cursor-not-allowed rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-600">Chat</button>
+              {% if user.is_authenticated and user.profile.role == 'student' %}
+                <form action="{% url 'edizz:pay_to_connect' %}" method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="skill_id" value="{{ sk.pk }}">
+                  <button type="submit" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400">Pay to Connect</button>
+                </form>
+              {% else %}
+                <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400">Log in to pay &amp; connect</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

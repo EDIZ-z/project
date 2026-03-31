@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}EDIZz — Learn locally{% endblock %}
+
+{% block content %}
+<section class="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 px-6 py-16 text-center shadow-xl shadow-emerald-900/20">
+  <p class="text-sm font-medium uppercase tracking-widest text-emerald-400/90">P2P skill sharing</p>
+  <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Find teachers. Plan your path.</h1>
+  <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
+    Ask our AI tutor for a roadmap, then connect with verified teachers in your city.
+  </p>
+
+  <form action="{% url 'edizz:skill_search' %}" method="get" class="mx-auto mt-10 max-w-2xl text-left">
+    <label for="q" class="sr-only">Skill</label>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+      <div class="flex-1">
+        <span class="mb-2 block text-left text-xs font-semibold uppercase text-slate-500">Chatbot search</span>
+        <input
+          id="q"
+          name="q"
+          type="text"
+          required
+          placeholder="Try Guitar, Maths, Cricket…"
+          class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-lg text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+        >
+      </div>
+      <div class="sm:w-48">
+        <span class="mb-2 block text-left text-xs font-semibold uppercase text-slate-500">City</span>
+        <select
+          name="city"
+          class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+        >
+          {% for value, label in city_choices %}
+            <option value="{{ value }}" {% if value == city %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button
+        type="submit"
+        class="rounded-xl bg-emerald-500 px-8 py-3 text-lg font-semibold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-400"
+      >
+        Search
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

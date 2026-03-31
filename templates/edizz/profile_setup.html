@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Profile setup — EDIZz{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-lg">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
+    <h1 class="text-2xl font-bold text-white">Teacher profile</h1>
+    <p class="mt-2 text-sm text-slate-400">
+      Your verification video is with our team. Until an admin marks you as verified, you will not appear in student search results.
+    </p>
+
+    {% if profile.verification_video %}
+      <p class="mt-4 text-xs font-semibold uppercase text-slate-500">Uploaded video</p>
+      <video class="mt-2 w-full max-w-md rounded-lg border border-slate-700" controls preload="metadata">
+        <source src="{{ profile.verification_video.url }}" type="video/mp4">
+        <a href="{{ profile.verification_video.url }}" class="text-emerald-400">Download video</a>
+      </video>
+    {% endif %}
+
+    <form method="post" class="mt-8 space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="id_bio" class="text-xs font-semibold uppercase text-slate-500">Bio</label>
+        {{ form.bio }}
+        {% if form.bio.errors %}<p class="mt-1 text-sm text-red-400">{{ form.bio.errors.0 }}</p>{% endif %}
+      </div>
+      <button type="submit" class="w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-500">Save &amp; continue</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-500">
+      <a href="{% url 'edizz:home' %}" class="text-emerald-400 hover:text-emerald-300">Skip to home</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
