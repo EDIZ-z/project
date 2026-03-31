@@ -7,6 +7,7 @@ app_name = "edizz"
 urlpatterns = [
     path("", views.home, name="home"),
     path("signup/", views.signup, name="signup"),
+    path("dashboard/", views.dashboard, name="dashboard"),
     path("profile/setup/", views.profile_setup, name="profile_setup"),
     path("search/", views.skill_search, name="skill_search"),
     path("pay/", views.pay_to_connect, name="pay_to_connect"),

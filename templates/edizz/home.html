@@ -1,47 +1,159 @@
 {% extends "base.html" %}
 
-{% block title %}EDIZz — Learn locally{% endblock %}
+{% block title %}EDIZz — Educate With GenZ{% endblock %}
 
 {% block content %}
-<section class="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 px-6 py-16 text-center shadow-xl shadow-emerald-900/20">
-  <p class="text-sm font-medium uppercase tracking-widest text-emerald-400/90">P2P skill sharing</p>
-  <h1 class="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Find teachers. Plan your path.</h1>
-  <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
-    Ask our AI tutor for a roadmap, then connect with verified teachers in your city.
+<section class="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 to-black px-6 py-20 text-center shadow-xl shadow-emerald-900/20">
+  <h1 class="text-5xl font-extrabold tracking-tight text-white sm:text-7xl">EDIZz</h1>
+  <p class="mt-3 text-sm uppercase tracking-[0.32em] text-emerald-300">Educate With GenZ</p>
+  <p class="mx-auto mt-8 max-w-2xl text-lg text-slate-300">
+    A smart skill-sharing platform where students discover mentors, pay securely, and learn faster with AI roadmap + voice guidance.
   </p>
-
-  <form action="{% url 'edizz:skill_search' %}" method="get" class="mx-auto mt-10 max-w-2xl text-left">
-    <label for="q" class="sr-only">Skill</label>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
-      <div class="flex-1">
-        <span class="mb-2 block text-left text-xs font-semibold uppercase text-slate-500">Chatbot search</span>
-        <input
-          id="q"
-          name="q"
-          type="text"
-          required
-          placeholder="Try Guitar, Maths, Cricket…"
-          class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-lg text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-        >
-      </div>
-      <div class="sm:w-48">
-        <span class="mb-2 block text-left text-xs font-semibold uppercase text-slate-500">City</span>
-        <select
-          name="city"
-          class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-        >
-          {% for value, label in city_choices %}
-            <option value="{{ value }}" {% if value == city %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <button
-        type="submit"
-        class="rounded-xl bg-emerald-500 px-8 py-3 text-lg font-semibold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-400"
-      >
-        Search
-      </button>
-    </div>
-  </form>
+  <a href="#login-box" class="mt-10 inline-flex rounded-xl bg-emerald-500 px-8 py-3 text-lg font-semibold text-slate-950 hover:bg-emerald-400">
+    Start Learning
+  </a>
 </section>
+
+<section id="login-box" class="mt-16 grid gap-8 md:grid-cols-2">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+    <h2 class="text-2xl font-bold text-white">Step 1: Student / Teacher Registration</h2>
+    <p class="mt-2 text-sm text-slate-400">Enter your basic details. Mobile number will be used as your login username.</p>
+
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <button id="student-tab" type="button" class="rounded-xl border-2 border-emerald-500 bg-emerald-500/10 px-4 py-3 font-semibold text-white">I am Student</button>
+      <button id="teacher-tab" type="button" class="rounded-xl border-2 border-slate-700 bg-slate-950 px-4 py-3 font-semibold text-slate-300">I am Teacher</button>
+    </div>
+
+    <form action="{% url 'edizz:signup' %}" method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {{ signup_form.role }}
+      <div>
+        <label class="text-xs font-semibold uppercase text-slate-500">Name</label>
+        {{ signup_form.full_name }}
+      </div>
+      <div>
+        <label class="text-xs font-semibold uppercase text-slate-500">Mobile Number</label>
+        {{ signup_form.mobile_no }}
+      </div>
+      <div>
+        <label class="text-xs font-semibold uppercase text-slate-500">Email / Gmail</label>
+        {{ signup_form.email }}
+      </div>
+      <div>
+        <label class="text-xs font-semibold uppercase text-slate-500">City</label>
+        {{ signup_form.city }}
+      </div>
+      <div>
+        <label class="text-xs font-semibold uppercase text-slate-500">Password</label>
+        {{ signup_form.password1 }}
+      </div>
+      <div>
+        <label class="text-xs font-semibold uppercase text-slate-500">Confirm Password</label>
+        {{ signup_form.password2 }}
+      </div>
+
+      <div id="teacher-video-box" class="hidden rounded-xl border border-amber-500/30 bg-amber-950/20 p-4">
+        <p class="text-sm font-semibold text-amber-200">Step 2: Teacher Live Verification Video (10 sec)</p>
+        <p class="mt-1 text-xs text-slate-400">Record a short live proof video and upload it for admin verification.</p>
+        {{ signup_form.verification_video }}
+        <div class="mt-3 flex gap-2">
+          <button type="button" id="start-rec" class="rounded-lg bg-slate-800 px-3 py-2 text-sm text-white">Start 10s Recording</button>
+          <button type="button" id="stop-rec" class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300">Stop</button>
+        </div>
+        <video id="preview-video" class="mt-3 w-full rounded-lg border border-slate-700" controls></video>
+      </div>
+
+      <button type="submit" class="w-full rounded-xl bg-emerald-500 py-3 font-semibold text-slate-950 hover:bg-emerald-400">Create Account</button>
+      <p class="text-xs text-slate-500">Already registered? <a class="text-emerald-400 hover:text-emerald-300" href="{% url 'login' %}">Login here</a></p>
+    </form>
+  </div>
+
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+    <h2 class="text-2xl font-bold text-white">How EDIZz Works</h2>
+    <div class="mt-4 space-y-4 text-sm text-slate-300">
+      <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+        <p class="font-semibold text-white">Step 1</p>
+        <p>Choose Student or Teacher and complete onboarding.</p>
+      </div>
+      <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+        <p class="font-semibold text-white">Step 2</p>
+        <p>Teachers submit a live 10-second verification video. Admin verifies before listing.</p>
+      </div>
+      <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+        <p class="font-semibold text-white">Step 3</p>
+        <p>Teacher adds field of teaching, experience, and description for students.</p>
+      </div>
+      <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+        <p class="font-semibold text-white">Secure Connect</p>
+        <p>Student sees teacher cards, pays to unlock chat, then starts learning directly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const roleInput = document.getElementById("id_role");
+    const studentBtn = document.getElementById("student-tab");
+    const teacherBtn = document.getElementById("teacher-tab");
+    const teacherBox = document.getElementById("teacher-video-box");
+    const startRecBtn = document.getElementById("start-rec");
+    const stopRecBtn = document.getElementById("stop-rec");
+    const previewVideo = document.getElementById("preview-video");
+    const fileInput = document.getElementById("id_verification_video");
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let chunks = [];
+
+    function setRole(role) {
+      roleInput.value = role;
+      const isTeacher = role === "teacher";
+      teacherBox.classList.toggle("hidden", !isTeacher);
+      studentBtn.className = isTeacher
+        ? "rounded-xl border-2 border-slate-700 bg-slate-950 px-4 py-3 font-semibold text-slate-300"
+        : "rounded-xl border-2 border-emerald-500 bg-emerald-500/10 px-4 py-3 font-semibold text-white";
+      teacherBtn.className = isTeacher
+        ? "rounded-xl border-2 border-emerald-500 bg-emerald-500/10 px-4 py-3 font-semibold text-white"
+        : "rounded-xl border-2 border-slate-700 bg-slate-950 px-4 py-3 font-semibold text-slate-300";
+    }
+
+    async function startRecording() {
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        mediaRecorder = new MediaRecorder(mediaStream);
+        chunks = [];
+        mediaRecorder.ondataavailable = (event) => chunks.push(event.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          previewVideo.src = URL.createObjectURL(blob);
+          const file = new File([blob], "teacher_verification.webm", { type: "video/webm" });
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          fileInput.files = dt.files;
+          mediaStream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+        setTimeout(() => {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+          }
+        }, 10000);
+      } catch (e) {
+        alert("Could not access camera/mic. You can still upload a video manually.");
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    }
+
+    studentBtn.addEventListener("click", () => setRole("student"));
+    teacherBtn.addEventListener("click", () => setRole("teacher"));
+    startRecBtn.addEventListener("click", startRecording);
+    stopRecBtn.addEventListener("click", stopRecording);
+    setRole("student");
+  })();
+</script>
 {% endblock %}

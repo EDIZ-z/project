@@ -6,7 +6,7 @@
 <div class="mx-auto max-w-md">
   <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 shadow-xl shadow-emerald-900/10">
     <h1 class="text-2xl font-bold text-white">Welcome back</h1>
-    <p class="mt-2 text-sm text-slate-400">Sign in with your username and password.</p>
+    <p class="mt-2 text-sm text-slate-400">Sign in with your mobile number and password.</p>
 
     {% if form.errors %}
       <div class="mt-4 rounded-lg border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
@@ -21,7 +21,7 @@
       {% endif %}
 
       <div>
-        <label for="id_username" class="text-xs font-semibold uppercase text-slate-500">Username</label>
+        <label for="id_username" class="text-xs font-semibold uppercase text-slate-500">Mobile Number</label>
         <input
           name="username"
           id="id_username"

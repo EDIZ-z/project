@@ -21,6 +21,18 @@
     <form method="post" class="mt-8 space-y-4">
       {% csrf_token %}
       <div>
+        <label for="id_teaching_field" class="text-xs font-semibold uppercase text-slate-500">Field of Teaching (Step 3)</label>
+        {{ form.teaching_field }}
+      </div>
+      <div>
+        <label for="id_experience_years" class="text-xs font-semibold uppercase text-slate-500">Experience (Years)</label>
+        {{ form.experience_years }}
+      </div>
+      <div>
+        <label for="id_teaching_description" class="text-xs font-semibold uppercase text-slate-500">Teaching Description</label>
+        {{ form.teaching_description }}
+      </div>
+      <div>
         <label for="id_bio" class="text-xs font-semibold uppercase text-slate-500">Bio</label>
         {{ form.bio }}
         {% if form.bio.errors %}<p class="mt-1 text-sm text-red-400">{{ form.bio.errors.0 }}</p>{% endif %}
@@ -29,7 +41,7 @@
     </form>
 
     <p class="mt-6 text-center text-sm text-slate-500">
-      <a href="{% url 'edizz:home' %}" class="text-emerald-400 hover:text-emerald-300">Skip to home</a>
+      <a href="{% url 'edizz:dashboard' %}" class="text-emerald-400 hover:text-emerald-300">Skip to dashboard</a>
     </p>
   </div>
 </div>

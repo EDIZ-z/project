@@ -42,10 +42,20 @@
         </div>
       {% endif %}
 
+      {{ form.username }}
       <div>
-        <label for="id_username" class="text-xs font-semibold uppercase text-slate-500">Username</label>
-        {{ form.username }}
-        {% if form.username.errors %}<p class="mt-1 text-sm text-red-400">{{ form.username.errors.0 }}</p>{% endif %}
+        <label for="id_full_name" class="text-xs font-semibold uppercase text-slate-500">Name</label>
+        {{ form.full_name }}
+      </div>
+      <div>
+        <label for="id_mobile_no" class="text-xs font-semibold uppercase text-slate-500">Mobile Number</label>
+        {{ form.mobile_no }}
+        {% if form.mobile_no.errors %}<p class="mt-1 text-sm text-red-400">{{ form.mobile_no.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_email" class="text-xs font-semibold uppercase text-slate-500">Email / Gmail</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="mt-1 text-sm text-red-400">{{ form.email.errors.0 }}</p>{% endif %}
       </div>
 
       <div>

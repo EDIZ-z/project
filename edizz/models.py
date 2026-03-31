@@ -32,6 +32,10 @@ class Profile(models.Model):
     )
     is_verified = models.BooleanField(default=False)
     bio = models.TextField(blank=True)
+    mobile_no = models.CharField(max_length=15, blank=True)
+    teaching_field = models.CharField(max_length=200, blank=True)
+    teaching_description = models.TextField(blank=True)
+    experience_years = models.PositiveIntegerField(default=0)
     verification_video = models.FileField(
         upload_to="verification/",
         blank=True,

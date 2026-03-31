@@ -21,6 +21,26 @@ class EdizzLoginView(LoginView):
     redirect_authenticated_user = True
 
 
+@login_required
+def dashboard(request: HttpRequest) -> HttpResponse:
+    profile = request.user.profile
+    if profile.role == Profile.Role.TEACHER:
+        teacher_skills = Skill.objects.filter(teacher=request.user).order_by("name")
+        incoming = Connection.objects.filter(teacher=request.user).select_related(
+            "student", "skill"
+        )
+        return render(
+            request,
+            "edizz/teacher_dashboard.html",
+            {
+                "teacher_skills": teacher_skills,
+                "incoming_connections": incoming,
+            },
+        )
+
+    return redirect("edizz:skill_search")
+
+
 @require_http_methods(["GET", "POST"])
 def signup(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
@@ -69,14 +89,16 @@ def profile_setup(request: HttpRequest) -> HttpResponse:
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """Landing page with hero search and city selector."""
-    city = request.session.get("edizz_city", Profile.City.PUNE)
+    """Landing page with branding + signup/login entry."""
+    if request.user.is_authenticated:
+        return redirect("edizz:dashboard")
+
+    signup_form = EdizzUserCreationForm()
     return render(
         request,
         "edizz/home.html",
         {
-            "city": city,
-            "city_choices": Profile.City.choices,
+            "signup_form": signup_form,
         },
     )
 
@@ -100,6 +122,13 @@ def skill_search(request: HttpRequest) -> HttpResponse:
 
     ai_payload = generate_skill_guidance(query, city=city)
     teachers_skills: list[dict] = []
+    if not request.user.is_authenticated:
+        messages.info(request, "Please log in first to search teachers and classes.")
+        return redirect("login")
+
+    if request.user.profile.role != Profile.Role.STUDENT:
+        messages.info(request, "Teacher accounts use the teacher dashboard.")
+        return redirect("edizz:dashboard")
 
     if query:
         skills = (

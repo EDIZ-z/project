@@ -26,12 +26,27 @@ class ConnectionAdmin(admin.ModelAdmin):
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "role", "city", "is_verified", "has_video")
+    list_display = ("user", "role", "city", "mobile_no", "is_verified", "has_video")
     list_filter = ("role", "city", "is_verified")
     list_editable = ("is_verified",)
     search_fields = ("user__username", "bio")
     fieldsets = (
-        (None, {"fields": ("user", "role", "city", "bio", "is_verified")}),
+        (
+            None,
+            {
+                "fields": (
+                    "user",
+                    "role",
+                    "city",
+                    "mobile_no",
+                    "teaching_field",
+                    "experience_years",
+                    "teaching_description",
+                    "bio",
+                    "is_verified",
+                )
+            },
+        ),
         ("Teacher verification", {"fields": ("verification_video",)}),
     )
 
